@@ -16,13 +16,8 @@
                     <img class="mb-4" src="/images/SecureLink.jpeg" alt="Logo SecureLink" width="100%" height="100%">
                     <h1 class="h3 mb-3 fw-normal">Registro</h1>
                     <div class="form-floating mt-2">
-                        <label for="floatingPassword">Nombre:</label>
+                        <label for="floatingName">Nombre:</label>
                         <input type="text" class="form-control" id="floatingName" placeholder="Nombre">
-                    </div>
-
-                    <div class="form-floating mt-2">
-                        <label for="floatingPassword">Apellidos:</label>
-                        <input type="text" class="form-control" id="floatingApellidos" placeholder="Apellidos">
                     </div>
 
                     <div class="form-floating mt-2">
@@ -33,6 +28,11 @@
                     <div class="form-floating mt-2">
                         <label for="floatingPassword">Contraseña:</label>
                         <input type="password" class="form-control" id="floatingPassword" placeholder="Contraseña">
+                    </div>
+
+                    <div class="form-floating mt-2">
+                        <label for="floatingRepeatPassword">Repetir Contraseña:</label>
+                        <input type="password" class="form-control" id="floatingRepeatPassword" placeholder="Repetir Contraseña">
                     </div>
 
                     <button class="btn w-100 py-2 mt-3" type="submit" style="background-color:#487aa1; color: #fffefe">Registro</button>
@@ -63,9 +63,11 @@
         </div>
     </div>
 
-    <!-- Añade JavaScript de Bootstrap y dependencias desde un CDN -->
+    <!-- JavaScript de Bootstrap y dependencias desde un CDN -->
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script src="/js/register.js"></script>
 </body>
 </html>

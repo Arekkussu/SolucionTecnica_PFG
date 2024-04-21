@@ -26,4 +26,9 @@ public class ViewController {
     public String register() {
         return "register";
     }
+
+    @GetMapping("/Inicio")
+    public String dashboard() {
+        return "Inicio";
+    }
 }

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inicio</title>
+    <link rel="stylesheet" href="/css/Dashboard.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="d-flex flex-column" style="min-height: 100vh">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light" >
+        <a class="navbar-brand" href="/Inicio">
+            <img src="/images/SecureLink_Logo.png" alt="Logo" width="165" height="75" class="d-inline-block align-top">
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse">
+            <div class="navbar-nav mx-auto">
+                <a class="nav-link active" href="/Inicio">
+                    Inicio <span class="sr-only">(current)</span>
+                </a>
+                <a class="nav-link" href="#">
+                    Documentos
+                </a>
+
+            </div>
+        </div>
+        <ul class="navbar-nav mx-5">
+            <li class="nav-item">
+                <a class="nav-link" href="#">
+                    <i class="fas fa-cog"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Contenido principal -->
+    <div class="container container-border mt-5">
+        <h4 class="text-center mb-4">Estado de los Documentos</h4>
+        <!-- Tabla de resumen -->
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Preparado</th>
+                <th>Enviado</th>
+                <th>Completado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Los datos de la tabla se cargarían aquí -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="container container-border mt-5">
+        <h4 class="text-center mb-4">Carga de documentos</h4>
+        <!-- Área de carga de documentos -->
+        <div class="upload-area" id="drop-zone">
+            Arrastra y suelta tus archivos aquí o <a href="#">selecciona archivos</a> desde tu computadora.
+        </div>
+
+        <!-- Input file para selección tradicional de archivos -->
+        <input type="file" id="fileInput" multiple style="display: none;">
+
+        <div class="text-center">
+            <button class="btn" type="submit" style="background-color:#487aa1; color: #fffefe">Subir Documentos</button>
+        </div>
+    </div>
+
+
+    <!-- Pie de página -->
+    <footer class="footer mt-auto bg-light">
+        <div class="container text-center py-3">
+            <span class="text-muted">©SecureLink 2024</span>
+        </div>
+    </footer>
+
+    <!-- JavaScript de Bootstrap y dependencias desde un CDN -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- Font Awesome para el ícono de configuración -->
+    <script src="https://kit.fontawesome.com/59f5583725.js" crossorigin="anonymous"></script>
+</body>
+</html>

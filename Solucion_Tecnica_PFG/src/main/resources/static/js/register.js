@@ -1,87 +1,99 @@
-document.addEventListener("DOMContentLoaded", function() {
-    var registerForm = document.querySelector("form");
-    registerForm.addEventListener("submit", function(event) {
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBBXk_Onn8UF3oltWglNEg1fhBQnQDALF8",
+    authDomain: "link-31534.firebaseapp.com",
+    projectId: "link-31534",
+    storageBucket: "link-31534.appspot.com",
+    messagingSenderId: "990443432675",
+    appId: "1:990443432675:web:548873d6c18253fbb9b3d6",
+    measurementId: "G-JLWR3M2N21"
+};
+
+// Inicializa Firebase
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+document.addEventListener('DOMContentLoaded', function () {
+    const registerForm = document.querySelector('form');
+    registerForm.addEventListener('submit', function (event) {
         event.preventDefault();
 
-        var displayName = document.getElementById("floatingName").value;
-        var email = document.getElementById("floatingInput").value;
-        var password = document.getElementById("floatingPassword").value;
-        var repeatPassword = document.getElementById("floatingRepeatPassword").value;
+        const name = document.getElementById('floatingName').value;
+        const email = document.getElementById('floatingInput').value;
+        const password = document.getElementById('floatingPassword').value;
+        const repeatPassword = document.getElementById('floatingRepeatPassword').value;
 
-        // Verifica que las contraseñas coincidan
+        if (!name || !email || !password || !repeatPassword) {
+            showModal('Error', 'Por favor, completa todos los campos.');
+            return;
+        }
+
+        if (!isValidEmail(email)) {
+            showModal('Error', 'Por favor, introduce un correo electrónico válido.');
+            return;
+        }
+
         if (password !== repeatPassword) {
             showModal('Error', 'Las contraseñas no coinciden.');
-            return; // No continúa con el registro
+            return;
         }
 
-        // Verifica que el correo no esté vacío
-        if (!email) {
-            showModal('Error', 'Por favor ingresa un correo electrónico.');
-            return; // No continúa con el registro
+        if (!isStrongPassword(password)) {
+            showModal('Error', 'La contraseña debe tener al menos 6 caracteres, incluir una mayúscula, un número (1-9) y un símbolo (!@#$%^&*).');
+            return;
         }
 
-        // Verifica que el nombre no esté vacío
-        if (!displayName) {
-            showModal('Error', 'Por favor ingresa tu nombre.');
-            return; // No continúa con el registro
-        }
-
-        // Verifica que la contraseña no esté vacía
-        if (!password) {
-            showModal('Error', 'Por favor ingresa una contraseña.');
-            return; // No continúa con el registro
-        }
-
-        var user = {
-            displayName: displayName,
-            email: email,
-            password: password,
-        };
-
-        fetch('/auth/register', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(user),
-        })
-            .then(response => {
-                if (response.headers.get('content-type').includes('application/json')) {
-                    return response.json(); // Solo parsea como JSON si la respuesta es de tipo JSON
-                } else {
-                    return response.text(); // De lo contrario, maneja como texto plano
-                }
-            })
-            .then(data => {
-                if (typeof data === 'object') {
-                    showModal('Éxito', 'Registro exitoso. Serás redirigido al inicio de sesión.');
-                    setTimeout(function() {
-                        window.location.href = "/login";
-                    }, 3000);
-                } else {
-                    // Si la respuesta es texto (y probablemente un mensaje de error), muéstralo.
-                    showModal('Error', data);
-                }
+        createUserWithEmailAndPassword(auth, email, password)
+            .then((userCredential) => {
+                showModal('Registro exitoso', 'Usuario registrado correctamente. Redireccionando a la página de inicio de sesión...');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 3000);
             })
             .catch((error) => {
-                showModal('Error', error.message);
+                let message = "Ha ocurrido un error. Por favor intenta de nuevo.";
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        message = "Este correo electrónico ya está en uso. Por favor, intenta con otro.";
+                        break;
+                    case 'auth/invalid-email':
+                        message = "El correo electrónico no es válido.";
+                        break;
+                    case 'auth/operation-not-allowed':
+                        message = "Operación no permitida. Por favor, contacta con el soporte.";
+                        break;
+                    case 'auth/weak-password':
+                        message = "La contraseña es demasiado débil. Por favor, elige una contraseña más fuerte.";
+                        break;
+                }
+                showModal('Error de Registro', message);
             });
     });
-
-    // Función para mostrar el modal
-    function showModal(title, message) {
-        document.getElementById('modalLabel').textContent = title;
-        document.getElementById('modalMessage').textContent = message;
-        $('#messageModal').modal('show');
-    }
-
-    // Manejador de eventos para el botón "Aceptar" del modal
-    document.getElementById('modalButton').addEventListener('click', function() {
-        hideModal();
-    });
-
-    // Función para ocultar el modal
-    function hideModal() {
-        $('#messageModal').modal('hide');
-    }
 });
+
+function isValidEmail(email) {
+    const regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+    return regex.test(email);
+}
+
+function isStrongPassword(password) {
+    const regex = new RegExp("^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])(?=.{6,})");
+    return regex.test(password);
+}
+
+function showModal(title, message) {
+    var modalTitle = document.getElementById("modalLabel");
+    var modalMessage = document.getElementById("modalMessage");
+    var modalButton = document.getElementById("modalButton");
+
+    modalTitle.innerText = title;
+    modalMessage.innerText = message;
+
+    $('#messageModal').modal('show');
+
+    modalButton.onclick = function () {
+        $('#messageModal').modal('hide');
+    };
+}

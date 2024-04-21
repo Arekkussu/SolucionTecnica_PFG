@@ -5,6 +5,8 @@
     <title>Inicio</title>
     <link rel="stylesheet" href="/css/Dashboard.css">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- JavaScript de Inicio -->
+    <script type="module" src="/js/inicio.js"></script>
 </head>
 <body class="d-flex flex-column" style="min-height: 100vh">
     <!-- Navbar -->
@@ -57,17 +59,33 @@
         <h4 class="text-center mb-4">Carga de documentos</h4>
         <!-- Área de carga de documentos -->
         <div class="upload-area" id="drop-zone">
-            Arrastra y suelta tus archivos aquí o <a href="#">selecciona archivos</a> desde tu computadora.
+            <a href="#" id="fileSelect">Selecciona archivos</a> desde tu computadora.
         </div>
-
-        <!-- Input file para selección tradicional de archivos -->
         <input type="file" id="fileInput" multiple style="display: none;">
-
+        <div id="fileInfo"></div> <!-- Elemento para mostrar el nombre del archivo -->
         <div class="text-center">
-            <button class="btn" type="submit" style="background-color:#487aa1; color: #fffefe">Subir Documentos</button>
+            <button class="btn text-center" id="uploadButton" style="background-color:#487aa1; color: #fffefe">Subir Documentos</button>
         </div>
     </div>
 
+    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLabel">Mensaje del Sistema</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage">Mensaje por defecto.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="modalButton" style="background-color:#487aa1; color:#fffefe;">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Pie de página -->
     <footer class="footer mt-auto bg-light">

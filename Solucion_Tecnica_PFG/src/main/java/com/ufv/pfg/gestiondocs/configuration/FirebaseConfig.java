@@ -19,7 +19,7 @@ public class FirebaseConfig {
 
             FirebaseOptions options = new FirebaseOptions.Builder()
                     .setCredentials(GoogleCredentials.fromStream(serviceAccount))
-                    // Puedes especificar otras opciones aquí si es necesario
+                    .setStorageBucket("link-31534.appspot.com")
                     .build();
 
             if (FirebaseApp.getApps().isEmpty()) { //<--- IMPORTANTE: solo inicializa si no hay una instancia ya creada

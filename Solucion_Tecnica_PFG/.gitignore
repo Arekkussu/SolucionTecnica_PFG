@@ -32,5 +32,3 @@ build/
 ### VS Code ###
 .vscode/
 
-# Excluir archivo de credenciales de Firebase
-/src/main/resources/secret/

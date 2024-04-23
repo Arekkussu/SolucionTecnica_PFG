@@ -46,14 +46,31 @@ function uploadFile(file) {
             'Authorization': `Bearer ${token}`
         }
     })
-        .then(response => response.text())
+        .then(response => {
+            if (response.ok) {
+                return response.text(); // Si la respuesta es exitosa, procede a procesar el texto
+            } else {
+                // Maneja diferentes tipos de errores según el código de estado HTTP
+                return response.text().then(text => {
+                    let errorMessage = `Error: ${response.status} ${response.statusText}`;
+                    if (response.status === 413) {
+                        errorMessage = "Error: El archivo es demasiado grande para subir.";
+                    } else if (response.status === 401 || response.status === 403) {
+                        errorMessage = "Error de autenticación: No tienes permisos para realizar esta operación.";
+                    } else if (response.status === 500) {
+                        errorMessage = "Error del servidor: Por favor intenta más tarde.";
+                    }
+                    throw new Error(errorMessage);
+                });
+            }
+        })
         .then(data => {
             showModal('Éxito', 'Archivo subido correctamente.');
             fileInput.value = ''; // Limpia el input de archivo después de la subida
             updateFileInfo(); // Actualiza la información mostrada
         })
         .catch(error => {
-            showModal('Error de Subida', error.toString());
+            showModal('Error de Subida', error.message);
         });
 }
     function showModal(title, message) {

@@ -1,3 +1,30 @@
+document.addEventListener('DOMContentLoaded', function() {
+    updateDocumentStatus();
+});
+
+function updateDocumentStatus() {
+    const token = getAuthToken(); // Asegúrate de obtener el token de autenticación adecuadamente.
+    fetch('/api/documentos/document-status', {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            updateDocumentTable(data);
+        })
+        .catch(error => console.error('Error fetching document status:', error));
+}
+
+function updateDocumentTable(statusCounts) {
+    const tbody = document.querySelector('.table tbody');
+    tbody.innerHTML = `<tr>
+        <td>${statusCounts['Preparado'] || 0}</td>
+        <td>${statusCounts['Enviado'] || 0}</td>
+        <td>${statusCounts['Completado'] || 0}</td>
+    </tr>`;
+}
+
 document.getElementById('fileSelect').addEventListener('click', function(event) {
     event.preventDefault();
     document.getElementById('fileInput').click();
@@ -66,6 +93,7 @@ function uploadFile(file) {
         })
         .then(data => {
             showModal('Éxito', 'Archivo subido correctamente.');
+            updateDocumentStatus(); // Actualiza la tabla de estado de documentos
             fileInput.value = ''; // Limpia el input de archivo después de la subida
             updateFileInfo(); // Actualiza la información mostrada
         })

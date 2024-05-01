@@ -22,6 +22,7 @@ import javax.crypto.SecretKey;
 import java.io.ByteArrayInputStream;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -46,6 +47,19 @@ public class DocumentController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new HashMap<>());
+        }
+    }
+
+    @GetMapping("/document-list")
+    public ResponseEntity<List<Map<String, Object>>> getAllDocuments(@RequestHeader("Authorization") String authToken) {
+        try {
+            String jwtToken = authToken.startsWith("Bearer ") ? authToken.substring(7) : authToken;
+            String userId = extractUserIdFromAuthToken(jwtToken);
+            List<Map<String, Object>> documents = documentService.getAllDocumentsForUser(userId);
+            return ResponseEntity.ok(documents);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 

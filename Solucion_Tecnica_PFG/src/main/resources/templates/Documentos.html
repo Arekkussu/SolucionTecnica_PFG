@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Documentos</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- JavaScript de Documentos -->
+    <script type="module" src="/js/documentos.js"></script>
+</head>
+<body class="d-flex flex-column" style="min-height: 100vh">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light" >
+        <a class="navbar-brand" href="/Inicio">
+            <img src="/images/SecureLink_Logo.png" alt="Logo" width="165" height="75" class="d-inline-block align-top">
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-nav mx-auto">
+                <a class="nav-link" href="/Inicio">
+                    Inicio
+                </a>
+                <a class="nav-link active" href="/Documentos">
+                    Documentos <span class="sr-only">(current)</span>
+                </a>
+            </div>
+            <ul class="navbar-nav mx-5">
+                <li class="nav-item">
+                    <a class="nav-link" href="/Configuracion">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+
+
+    <!-- Contenido principal -->
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">Documentos</h2>
+        <div class="container mb-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <select class="form-control" id="documentFilter">
+                        <option value="">📄 Todos los Documentos</option>
+                        <option value="Preparado">🔧 Preparado</option>
+                        <option value="Enviado">✈️ Enviado</option>
+                        <option value="Completado">✔️ Completado</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Nombre del documento</th>
+                <th>Fecha de subida</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="documentsTableBody">
+            <!-- Las filas se añadirán dinámicamente aquí -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal para mostrar mensajes -->
+    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLabel">Mensaje del Sistema</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage">Mensaje por defecto.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="modalButton" style="background-color:#487aa1; color:#fffefe;">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="footer mt-auto bg-light">
+        <div class="container text-center py-3">
+            <span class="text-muted">©SecureLink 2024</span>
+        </div>
+    </footer>
+
+    <!-- JavaScript de Bootstrap y dependencias desde un CDN -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- Font Awesome para el ícono de configuración -->
+    <script src="https://kit.fontawesome.com/59f5583725.js" crossorigin="anonymous"></script>
+</body>
+</html>

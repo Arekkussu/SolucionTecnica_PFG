@@ -31,4 +31,14 @@ public class ViewController {
     public String dashboard() {
         return "Inicio";
     }
+
+    @GetMapping("/Documentos")
+    public String documentos() {
+        return "Documentos";
+    }
+
+    @GetMapping("/Configuracion")
+    public String configuracion() {
+        return "Configuracion";
+    }
 }

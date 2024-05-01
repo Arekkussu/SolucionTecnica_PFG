@@ -14,34 +14,33 @@
         <a class="navbar-brand" href="/Inicio">
             <img src="/images/SecureLink_Logo.png" alt="Logo" width="165" height="75" class="d-inline-block align-top">
         </a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse">
+        <div class="collapse navbar-collapse" id="navbarNav">
             <div class="navbar-nav mx-auto">
                 <a class="nav-link active" href="/Inicio">
                     Inicio <span class="sr-only">(current)</span>
                 </a>
-                <a class="nav-link" href="#">
+                <a class="nav-link" href="/Documentos">
                     Documentos
                 </a>
-
             </div>
+            <ul class="navbar-nav mx-5">
+                <li class="nav-item">
+                    <a class="nav-link" href="/Configuracion">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                </li>
+            </ul>
         </div>
-        <ul class="navbar-nav mx-5">
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="fas fa-cog"></i>
-                </a>
-            </li>
-        </ul>
     </nav>
 
     <!-- Contenido principal -->
     <div class="container container-border mt-5">
         <h4 class="text-center mb-4">Estado de los Documentos</h4>
         <!-- Tabla de resumen -->
-        <table class="table">
+        <table class="table" style="text-align: center">
             <thead>
             <tr>
                 <th>Preparado</th>
@@ -50,7 +49,7 @@
             </tr>
             </thead>
             <tbody>
-            <!-- Los datos de la tabla se cargarían aquí -->
+            <!-- Los datos de la tabla se cargan aquí -->
             </tbody>
         </table>
     </div>

@@ -17,7 +17,7 @@ public class WebMVConfig implements WebMvcConfigurer{
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(firebaseInterceptor)
-                .addPathPatterns("/Inicio") // Protege todas las rutas
+                .addPathPatterns("/Inicio","/Documentos", "/Configuracion") // Protege las rutas privadas
                 .excludePathPatterns("/login", "/register", "/", "/home"); // Excluye las rutas públicas
     }
 

@@ -4,14 +4,91 @@
     <meta charset="UTF-8">
     <title>Configuracion</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Configuracion.css">
+    <!-- JavaScript de Configuracion -->
+    <script type="module" src="/js/configuracion.js"></script>
+
 </head>
-<body>
+<body class="d-flex" style="min-height: 100vh; padding-top: 2rem;">
 
+    <div class="container light-style flex-grow-1 container-p-y">
+        <div class="d-flex align-items-center py-3 mb-4">
+            <a href="/Inicio" class="mr-3 text-decoration-none">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h3 class="font-weight-bold">
+                Settings
+            </h3>
+            <hr>
+        </div>
 
+        <div class="card overflow-hidden">
+            <div class="row no-gutters row-bordered row-border-light">
+                <div class="col-md-3 pt-0">
+                    <div class="list-group list-group-flush account-settings-links">
+                        <a class="list-group-item list-group-item-action active" data-toggle="list" href="#account-general">Account Settings</a>
+                        <a class="list-group-item list-group-item-action" data-toggle="list" href="#account-change-password"> Login & Security</a>
+                        <button id="logout-button" class="btn btn-danger mt-5 ml-5 w-50">Cerrar sesión</button>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="tab-content">
+                        <div class="tab-pane fade active show" id="account-general">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="user-email">Correo:</label>
+                                    <input type="email" id="user-email" class="form-control mb-1" readonly>
+                                    <div id="email-status" class="alert mt-4" role="alert">
+                                        <!-- Mensaje de estado del correo será insertado aquí -->
+                                    </div>
+                                </div>
+                                <button id="verify-email-button" class="btn" style="background-color:#487aa1; color:#fffefe;">Enviar verificación de correo</button>
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="account-change-password">
+                            <div class="card-body pb-2">
+
+                                <p>Si deseas cambiar tu correo, introduce un nuevo correo y pulsa el botón "Resetar Correo":</p>
+                                <input type="email" name="new-email" class="form-control mb-2" placeholder="Introduce un nuevo correo:">
+                                <button id="change-email-button" class="btn mb-5" style="background-color:#487aa1; color:#fffefe;">Cambiar Correo</button>
+
+                                <p>Si deseas cambiar tu contraseña, introduce tu correo y pulsa el botón "Resetar la contraseña":</p>
+                                <input type="email" name="email-for-reset" class="form-control mb-2" placeholder="Introduce un correo para resetar la contraseña:">
+                                <button id="reset-password-button" class="btn mb-5" style="background-color:#487aa1; color:#fffefe;">Resetar la contraseña</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Mensajes -->
+    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLabel">Mensaje del Sistema</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage">Mensaje por defecto.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="modalButton" style="background-color:#487aa1; color:#fffefe;">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- JavaScript de Bootstrap y dependencias desde un CDN -->
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- Font Awesome para el ícono -->
+    <script src="https://kit.fontawesome.com/59f5583725.js" crossorigin="anonymous"></script>
 </body>
 </html>

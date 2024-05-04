@@ -32,7 +32,7 @@
 
     function updateDocumentsTable(documents) {
         const tableBody = document.getElementById('documentsTableBody');
-        tableBody.innerHTML = '';
+        tableBody.innerHTML = ''; // Limpiar la tabla antes de rellenarla
 
         documents.forEach(doc => {
             const row = tableBody.insertRow();
@@ -45,11 +45,88 @@
             dateCell.textContent = formatDate(doc.fecha);
             statusCell.textContent = doc.estado;
 
+            // Crear el botón de compartir
             const shareButton = document.createElement('button');
             shareButton.textContent = 'Compartir';
             shareButton.classList.add('btn', 'btn-primary');
+            shareButton.setAttribute('data-toggle', 'modal');
+            shareButton.setAttribute('data-target', '#shareDocumentModal');
+            shareButton.setAttribute('data-doc-id', doc.id); // Asignar el ID del documento al botón
+            shareButton.onclick = function() {
+                showShareModal(doc.id);
+            };
             actionCell.appendChild(shareButton);
         });
+    }
+
+    function showShareModal(docId) {
+        const modalDocIdInput = document.getElementById('document-id');
+        modalDocIdInput.value = docId; // Establecer el ID del documento
+
+        $('#shareDocumentModal').modal('show'); // Muestra el modal
+    }
+
+    document.getElementById('shareDocumentForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const documentId = document.getElementById('document-id').value;
+        const email = document.getElementById('recipient-email').value;
+        const phone = document.getElementById('recipient-phone').value;
+        const viewingTime = document.getElementById('viewing-time').value;
+
+        // Crear el objeto que se enviará al servidor
+        const shareData = {
+            documentId: documentId,
+            email: email,
+            phone: phone,
+            viewingTime: parseInt(viewingTime, 10)
+        };
+        // Obtener el token de la cookie
+        const token = getAuthToken();
+        // Realizar la solicitud POST
+        fetch('/api/documentos/share', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(shareData) // Convertir el objeto de datos en una cadena JSON
+        })
+            .then(response => {
+                if (response.ok) {
+                    return response.text();
+                } else {
+                    throw new Error('Failed to share document');
+                }
+            })
+            .then(data => {
+                // Mostrar mensaje de éxito
+                showModal('Éxito', 'La invitación ha sido enviada con éxito.');
+                fetchDocuments(); // Recargar la tabla de documentos para reflejar los cambios
+            })
+            .catch(error => {
+                // Mostrar mensaje de error
+                showModal('Error', 'Hubo un problema al enviar la invitación: ' + error);
+            })
+            .finally(() => {
+                $('#shareDocumentModal').modal('hide'); // Ocultar el modal después de enviar los datos
+            });
+    });
+
+    // Función para formatear la fecha en formato dd/mm/yyyy
+    function showModal(title, message) {
+        let modalTitle = document.getElementById("modalLabel");
+        let modalMessage = document.getElementById("modalMessage");
+        let modalButton = document.getElementById("modalButton");
+
+        modalTitle.innerText = title;
+        modalMessage.innerText = message;
+
+        $('#messageModal').modal('show');
+
+        // Añadir manejador de evento para ocultar el modal
+        modalButton.onclick = function() {
+            $('#messageModal').modal('hide');
+        };
     }
 
     function formatDate(dateString) {
@@ -66,27 +143,6 @@
             minute: '2-digit',
             hour12: false
         });
-    }
-
-    function shareDocument(documentUrl) {
-        console.log('Sharing document:', documentUrl);
-
-    }
-
-    function showModal(title, message) {
-        let modalTitle = document.getElementById("modalLabel");
-        let modalMessage = document.getElementById("modalMessage");
-        let modalButton = document.getElementById("modalButton");
-
-        modalTitle.innerText = title;
-        modalMessage.innerText = message;
-
-        $('#messageModal').modal('show');
-
-        // Añadir manejador de evento para ocultar el modal
-        modalButton.onclick = function() {
-            $('#messageModal').modal('hide');
-        };
     }
 
     // Función para obtener el token de la cookie

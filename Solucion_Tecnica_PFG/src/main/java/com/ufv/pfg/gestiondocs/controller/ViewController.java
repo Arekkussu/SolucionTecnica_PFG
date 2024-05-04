@@ -1,7 +1,21 @@
 package com.ufv.pfg.gestiondocs.controller;
 
+
+import com.auth0.jwt.interfaces.DecodedJWT;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.JWTVerifier;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Date;
 
 
 @Controller
@@ -40,5 +54,32 @@ public class ViewController {
     @GetMapping("/Configuracion")
     public String configuracion() {
         return "Configuracion";
+    }
+
+    @GetMapping("/view-document/{documentId}")
+    public String viewDocument(@PathVariable String documentId, @RequestParam String token, Model model) {
+        try {
+            // Verificar el token JWT
+            DecodedJWT jwt = JWT.require(Algorithm.HMAC256(System.getenv("JWT_SECRET")))
+                    .build()
+                    .verify(token);
+
+            // Comprobar la expiración y el documento ID en el claim
+            if (jwt.getExpiresAt().before(new Date())) {
+                throw new RuntimeException("Token expirado");
+            }
+
+            if (!jwt.getClaim("docId").asString().equals(documentId)) {
+                throw new RuntimeException("Documento ID no coincide");
+            }
+
+            // Agregar el ID del documento al modelo para usarlo en la vista
+            model.addAttribute("documentId", documentId);
+
+            return "ViewDocument"; // Nombre del archivo HTML en tus recursos estáticos o plantillas
+        } catch (JWTVerificationException e) {
+            // Manejar la excepción si el token es inválido o expirado
+            return "errorPage"; // Redirigir a una página de error, por ejemplo
+        }
     }
 }

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Acceso al Documento</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- JavaScript de Documentos -->
+    <script type="module" src="/js/validateDocument.js"></script>
+</head>
+<body class="d-flex flex-column" style="min-height: 100vh; background-color: #f8f9fa;">
+
+    <div class="text-center align-items-center justify-content-center mt-5">
+        <h1 class="display-4">Acceso al Documento</h1>
+        <hr class="my-4">
+        <p class="lead">Para acceder al documento, por favor, ingrese la clave.</p>
+    </div>
+
+    <div class="d-flex justify-content-center align-items-center mt-5">
+        <div class="shadow rounded p-4" style="background-color: #fffefe; width: 400px">
+            <form id="decryptionForm" class="form-signin">
+                <div class="form-group">
+                    <label for="decryptionKey">Introduzca la Clave de Desencriptación:</label>
+                    <input type="text" class="form-control" id="decryptionKey" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-4">Validar Clave</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="footer mt-auto bg-light">
+        <div class="container text-center py-3">
+            <span class="text-muted">©SecureLink 2024</span>
+        </div>
+    </footer>
+
+    <!-- JavaScript de Bootstrap y dependencias desde un CDN -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

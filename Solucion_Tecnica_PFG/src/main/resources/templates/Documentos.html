@@ -35,8 +35,6 @@
         </div>
     </nav>
 
-
-
     <!-- Contenido principal -->
     <div class="container mt-5">
         <h2 class="text-center mb-4">Documentos</h2>
@@ -65,6 +63,43 @@
             <!-- Las filas se añadirán dinámicamente aquí -->
             </tbody>
         </table>
+    </div>
+
+    <!-- Modal para compartir documentos -->
+    <div class="modal fade" id="shareDocumentModal" tabindex="-1" aria-labelledby="shareModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="shareModalLabel">Compartir Documento</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="shareDocumentForm">
+                        <!-- Campo oculto para almacenar el ID del documento -->
+                        <input type="hidden" id="document-id" name="document-id">
+
+                        <div class="form-group">
+                            <label for="recipient-email">Correo Electrónico:</label>
+                            <input type="email" class="form-control" id="recipient-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="recipient-phone">Número de Teléfono:</label>
+                            <input type="tel" class="form-control" id="recipient-phone">
+                        </div>
+                        <div class="form-group">
+                            <label for="viewing-time">Tiempo de Visualización (en horas):</label>
+                            <input type="number" class="form-control" id="viewing-time" required min="1" max="72">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn" form="shareDocumentForm" style="background-color:#487aa1; color:#fffefe;">Enviar Invitación</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Modal para mostrar mensajes -->

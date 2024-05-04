@@ -1,5 +1,6 @@
 package com.ufv.pfg.gestiondocs.controller;
 
+import com.ufv.pfg.gestiondocs.model.ShareRequest;
 import com.ufv.pfg.gestiondocs.service.EncryptionService;
 import com.ufv.pfg.gestiondocs.service.DocumentService;
 import com.google.cloud.firestore.DocumentReference;
@@ -36,6 +37,7 @@ public class DocumentController {
         this.documentService = documentService;
     }
 
+    // Método para obtener el estado de los documentos de un usuario
     @GetMapping("/document-status")
     public ResponseEntity<Map<String, Long>> getDocumentStatus(@RequestHeader("Authorization") String authToken) {
         try {
@@ -50,6 +52,7 @@ public class DocumentController {
         }
     }
 
+    // Método para obtener todos los documentos de un usuario
     @GetMapping("/document-list")
     public ResponseEntity<List<Map<String, Object>>> getAllDocuments(@RequestHeader("Authorization") String authToken) {
         try {
@@ -63,6 +66,22 @@ public class DocumentController {
         }
     }
 
+    @PostMapping("/share")
+    public ResponseEntity<String> shareDocument(@RequestBody ShareRequest shareRequest, @RequestHeader("Authorization") String authToken) {
+        try {
+            String jwtToken = authToken.startsWith("Bearer ") ? authToken.substring(7) : authToken;
+            String userId = extractUserIdFromAuthToken(jwtToken);
+
+            // Llamamos al servicio para compartir el documento
+            String result = documentService.shareDocument(shareRequest, userId);
+            return ResponseEntity.ok("Documento compartido correctamente: " + result);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al compartir el documento: " + e.getMessage());
+        }
+    }
+
+    // Método para subir un archivo encriptado
     @PostMapping("/upload")
     public ResponseEntity<String> uploadDocument(@RequestParam("file") MultipartFile file,
                                                  @RequestHeader("Authorization") String authToken) {

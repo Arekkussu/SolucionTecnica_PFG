@@ -12,10 +12,14 @@ import com.ufv.pfg.gestiondocs.configuration.TwilioConfiguration;
 import com.ufv.pfg.gestiondocs.model.ShareRequest;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 
@@ -31,11 +35,15 @@ public class DocumentService {
     @Autowired
     private TwilioConfiguration twilioConfig;
 
+    @Autowired
+    private RestTemplate restTemplate;
+
     @PostConstruct
     public void initializeTwilio() {
         Twilio.init(twilioConfig.getAccountSid(), twilioConfig.getAuthToken());
     }
 
+    // Método para compartir un documento con un usuario
     public String shareDocument(ShareRequest shareRequest, String userId) throws ExecutionException, InterruptedException {
         // Referencia al documento en Firestore
         DocumentReference docRef = db.collection("usuarios").document(userId)
@@ -83,6 +91,7 @@ public class DocumentService {
                 .withSubject(userId)
                 .withExpiresAt(new Date(expiryTime))
                 .withClaim("docId", documentId)
+                .withClaim("userId", userId)
                 .sign(Algorithm.HMAC256(System.getenv("JWT_SECRET")));
 
         // URL que apunta a un endpoint específico donde se manejará la visualización del documento
@@ -108,6 +117,7 @@ public class DocumentService {
         mailSender.send(message);
     }
 
+    // Método para actualizar el estado de un documento
     private void updateDocumentStatus(String userId, String documentId, String newStatus) {
         DocumentReference docRef = db.collection("usuarios").document(userId).collection("documentos").document(documentId);
         try {
@@ -165,5 +175,41 @@ public class DocumentService {
         }
 
         return result;
+    }
+
+    public String decryptDocument(String documentId, String decryptionKey, String userId) throws Exception {
+        // Obtener la clave de desencriptación almacenada
+        DocumentReference keyRef = db.collection("usuarios").document(userId)
+                .collection("claves").document(documentId);
+        DocumentSnapshot keySnapshot = keyRef.get().get();
+        if (keySnapshot.exists() && decryptionKey.equals(keySnapshot.getString("clave"))) {
+            // Clave correcta, proceder a obtener y desencriptar el documento
+            DocumentReference docRef = db.collection("usuarios").document(userId)
+                    .collection("documentos").document(documentId);
+            DocumentSnapshot docSnapshot = docRef.get().get();
+            if (docSnapshot.exists()) {
+                String encryptedUrl = docSnapshot.getString("url");
+                byte[] encryptedData = downloadFile(encryptedUrl);
+                byte[] decryptedData = EncryptionService.decryptFile(encryptedData, decryptionKey);
+                return Base64.getEncoder().encodeToString(decryptedData);
+            }
+        }
+        throw new IllegalArgumentException("Clave de desencriptación incorrecta o documento no encontrado.");
+    }
+
+    private byte[] downloadFile(String url) {
+        try {
+            ResponseEntity<byte[]> response = restTemplate.getForEntity(url, byte[].class);
+            if (response.getStatusCode() == HttpStatus.OK) {
+                return response.getBody();
+            } else {
+                // Manejo si el estado no es 200 OK
+                throw new IOException("No se pudo descargar el archivo, respuesta HTTP: " + response.getStatusCode());
+            }
+        } catch (Exception e) {
+            // Manejo de la excepción en caso de fallo en la descarga
+            System.err.println("Error al descargar el archivo: " + e.getMessage());
+            return new byte[0]; // O manejar de otra manera
+        }
     }
 }

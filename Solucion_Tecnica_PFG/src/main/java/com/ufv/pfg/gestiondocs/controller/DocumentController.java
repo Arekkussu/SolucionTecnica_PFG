@@ -37,6 +37,23 @@ public class DocumentController {
         this.documentService = documentService;
     }
 
+    @PostMapping("/validate-decryption-key/{documentId}")
+    public ResponseEntity<?> validateDecryptionKey(@PathVariable String documentId, @RequestBody Map<String, String> decryptionRequest) {
+        try {
+            // Extracción de userId del token incluido en la solicitud, asumiendo que se incluye de alguna manera
+            String userId = decryptionRequest.get("userId");  // Asegúrate de que el userID se pasa correctamente desde el cliente
+            String decryptionKey = decryptionRequest.get("decryptionKey");
+
+            // Llama al método para desencriptar el documento, que ya devuelve el contenido en base64
+            String base64Content = documentService.decryptDocument(documentId, decryptionKey, userId);
+
+            // Devolver directamente el contenido en base64 como respuesta
+            return ResponseEntity.ok().body(base64Content);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error al desencriptar: " + e.getMessage());
+        }
+    }
+
     // Método para obtener el estado de los documentos de un usuario
     @GetMapping("/document-status")
     public ResponseEntity<Map<String, Long>> getDocumentStatus(@RequestHeader("Authorization") String authToken) {

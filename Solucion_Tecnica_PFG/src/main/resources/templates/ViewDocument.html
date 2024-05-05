@@ -18,6 +18,8 @@
     <div class="d-flex justify-content-center align-items-center mt-5">
         <div class="shadow rounded p-4" style="background-color: #fffefe; width: 400px">
             <form id="decryptionForm" class="form-signin">
+                <input type="hidden" id="documentId" value="${documentId}">
+                <input type="hidden" id="userId" value="${userId}">
                 <div class="form-group">
                     <label for="decryptionKey">Introduzca la Clave de Desencriptación:</label>
                     <input type="text" class="form-control" id="decryptionKey" required>

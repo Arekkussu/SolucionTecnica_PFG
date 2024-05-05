@@ -73,13 +73,20 @@ public class ViewController {
                 throw new RuntimeException("Documento ID no coincide");
             }
 
-            // Agregar el ID del documento al modelo para usarlo en la vista
+            // Extraer el userId del token
+            String userId = jwt.getClaim("userId").asString();
+            if (userId == null) {
+                throw new RuntimeException("UserID no encontrado en el token");
+            }
+
+            // Agregar el ID del documento y el userId al modelo para usarlo en la vista
             model.addAttribute("documentId", documentId);
+            model.addAttribute("userId", userId);  // Agregar el userId al modelo
 
             return "ViewDocument"; // Nombre del archivo HTML en tus recursos estáticos o plantillas
         } catch (JWTVerificationException e) {
             // Manejar la excepción si el token es inválido o expirado
-            return "errorPage"; // Redirigir a una página de error, por ejemplo
+            return "errorPage"; // Redirigir a una página de error
         }
     }
 }

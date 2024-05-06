@@ -3,23 +3,30 @@ package com.ufv.pfg.gestiondocs.service;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.google.api.core.ApiFuture;
+import com.google.auth.oauth2.GoogleCredentials;
 import com.google.cloud.firestore.*;
+import com.google.cloud.storage.Blob;
+import com.google.cloud.storage.BlobId;
+import com.google.cloud.storage.Storage;
+import com.google.cloud.storage.StorageOptions;
 import com.google.firebase.cloud.FirestoreClient;
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
 import com.ufv.pfg.gestiondocs.configuration.TwilioConfiguration;
 import com.ufv.pfg.gestiondocs.model.ShareRequest;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-
+import java.io.FileInputStream;
 import java.io.IOException;
+import javax.annotation.PostConstruct;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 
@@ -37,6 +44,15 @@ public class DocumentService {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    private Storage storage;
+
+    @PostConstruct
+    public void init() throws IOException {
+        GoogleCredentials credentials = GoogleCredentials.fromStream(new FileInputStream("src/main/resources/secret/link-31534-110806d6c629.json"))
+                .createScoped(List.of("https://www.googleapis.com/auth/cloud-platform"));
+        storage = StorageOptions.newBuilder().setCredentials(credentials).build().getService();
+    }
 
     @PostConstruct
     public void initializeTwilio() {
@@ -197,19 +213,19 @@ public class DocumentService {
         throw new IllegalArgumentException("Clave de desencriptación incorrecta o documento no encontrado.");
     }
 
-    private byte[] downloadFile(String url) {
-        try {
-            ResponseEntity<byte[]> response = restTemplate.getForEntity(url, byte[].class);
-            if (response.getStatusCode() == HttpStatus.OK) {
-                return response.getBody();
-            } else {
-                // Manejo si el estado no es 200 OK
-                throw new IOException("No se pudo descargar el archivo, respuesta HTTP: " + response.getStatusCode());
-            }
-        } catch (Exception e) {
-            // Manejo de la excepción en caso de fallo en la descarga
-            System.err.println("Error al descargar el archivo: " + e.getMessage());
-            return new byte[0]; // O manejar de otra manera
+    public byte[] downloadFile(String fileUrl) {
+        // Extrae el bucket name y el blob name de la URL
+        String bucketName = "link-31534.appspot.com"; // Asegúrate de que este es el nombre correcto de tu bucket
+        // Parse the fileUrl to extract the blob name, assuming the URL structure you've shown
+        String blobName = fileUrl.split("o/")[1].split("\\?")[0].replace("%2F", "/");
+
+        // Utiliza el cliente de Google Cloud Storage para obtener el blob
+        Blob blob = storage.get(BlobId.of(bucketName, blobName));
+        if (blob == null || !blob.exists()) {
+            throw new IllegalStateException("El archivo no existe o no se pudo acceder a él");
         }
+
+        // Descarga el contenido del Blob
+        return blob.getContent();
     }
 }

@@ -1,13 +1,11 @@
+//import pdfjsLib from 'https://unpkg.com/pdfjs-dist/es5/build/pdf.js';
+
 document.getElementById('decryptionForm').addEventListener('submit', function(event) {
     event.preventDefault(); // Prevenir el comportamiento de envío predeterminado
 
     const decryptionKey = document.getElementById('decryptionKey').value;
     const documentId = document.getElementById('documentId').value;
     const userId = document.getElementById('userId').value;
-
-    console.log(decryptionKey);
-    console.log(documentId);
-    console.log(userId);
 
     fetch(`/api/documentos/validate-decryption-key/${documentId}`, {
         method: 'POST',
@@ -24,14 +22,36 @@ document.getElementById('decryptionForm').addEventListener('submit', function(ev
             if (!response.ok) {
                 throw new Error('Error en la validación');
             }
-            return response.json();
+            return response.text();
         })
         .then(data => {
-            // Procesar la data
-            console.log(data);
+            // Ocultar el formulario y otros elementos no deseados
+            document.getElementById('formContainer').style.display = 'none';
+            document.getElementById('headerContainer').style.display = 'none';
+
+            // Usar PDF.js para mostrar el PDF
+            const loadingTask = pdfjsLib.getDocument({data: atob(data)});
+            loadingTask.promise.then(function(pdf) {
+                pdf.getPage(1).then(function(page) {
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    const viewport = page.getViewport({scale: 1.5});
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+
+                    page.render({
+                        canvasContext: context,
+                        viewport: viewport
+                    }).promise.then(function() {
+                        // Mostrar el canvas en lugar del iframe
+                        document.body.appendChild(canvas);
+                    });
+                });
+            });
         })
         .catch(error => {
             console.error('Error:', error);
+            showModal('Error', 'La clave de desencriptación es incorrecta.');
         });
 });
 

@@ -8,17 +8,28 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
     <!-- JavaScript de Documentos -->
     <script type="module" src="/js/validateDocument.js" defer></script>
+    <style>
+        #pdfContainer {
+            width: 80%; /* Ajustar al 80% del ancho de la ventana */
+            margin: 20px auto; /* Centrar horizontalmente y agregar espacio superior */
+            overflow-y: auto; /* Permitir desplazamiento vertical si es necesario */
+            max-height: 600px; /* Altura máxima del contenedor */
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
 </head>
 <body class="d-flex flex-column" style="min-height: 100vh; background-color: #f8f9fa;">
 
-    <div id="headerContainer" class="text-center align-items-center justify-content-center mt-5">
+    <div id="titulo" class="text-center align-items-center justify-content-center mt-5">
         <h1 class="display-4">Acceso al Documento</h1>
         <hr class="my-4">
+        <p class="lead">Para acceder al documento, por favor, ingrese la clave.</p>
     </div>
 
-    <div id="formContainer" class="d-flex justify-content-center align-items-center mt-5">
-        <div class="shadow rounded p-4" style="background-color: #fffefe; width: 400px">
-            <p class="lead">Para acceder al documento, por favor, ingrese la clave.</p>
+    <div class="d-flex justify-content-center align-items-center mt-5 mb-5">
+        <div id="formulario" class="shadow rounded p-4" style="background-color: #fffefe; width: 400px">
             <form id="decryptionForm" class="form-signin">
                 <input type="hidden" id="documentId" th:value="${documentId}">
                 <input type="hidden" id="userId" th:value="${userId}">
@@ -31,8 +42,8 @@
         </div>
     </div>
 
-    <div class="d-flex justify-content-center mt-5">
-        <iframe id="documentFrame" style="width:100%; height:500px;" frameborder="0"></iframe>
+    <div id="pdfContainer" style="width: 100%; overflow-y: scroll;">
+        <!-- Contenedor del PDF -->
     </div>
 
     <!-- Pie de página -->
@@ -46,6 +57,5 @@
     <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
 </body>
 </html>

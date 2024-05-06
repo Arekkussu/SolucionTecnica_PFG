@@ -16,17 +16,18 @@ import com.twilio.type.PhoneNumber;
 import com.ufv.pfg.gestiondocs.configuration.TwilioConfiguration;
 import com.ufv.pfg.gestiondocs.model.ShareRequest;
 import org.springframework.beans.factory.annotation.Autowired;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
+
+import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import java.io.FileInputStream;
-import java.io.IOException;
+
 import javax.annotation.PostConstruct;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 
@@ -218,6 +219,13 @@ public class DocumentService {
         String bucketName = "link-31534.appspot.com"; // Asegúrate de que este es el nombre correcto de tu bucket
         // Parse the fileUrl to extract the blob name, assuming the URL structure you've shown
         String blobName = fileUrl.split("o/")[1].split("\\?")[0].replace("%2F", "/");
+
+        try {
+            // Decodifica el blobName para asegurarse de que los caracteres especiales sean manejados correctamente
+            blobName = URLDecoder.decode(blobName, StandardCharsets.UTF_8.name());
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException("Error decoding the URL", e);
+        }
 
         // Utiliza el cliente de Google Cloud Storage para obtener el blob
         Blob blob = storage.get(BlobId.of(bucketName, blobName));

@@ -1,5 +1,3 @@
-//import pdfjsLib from 'https://unpkg.com/pdfjs-dist/es5/build/pdf.js';
-
 document.getElementById('decryptionForm').addEventListener('submit', function(event) {
     event.preventDefault(); // Prevenir el comportamiento de envío predeterminado
 
@@ -25,35 +23,44 @@ document.getElementById('decryptionForm').addEventListener('submit', function(ev
             return response.text();
         })
         .then(data => {
-            // Ocultar el formulario y otros elementos no deseados
-            document.getElementById('formContainer').style.display = 'none';
-            document.getElementById('headerContainer').style.display = 'none';
+            // Ocultar formulario y encabezado
+            document.getElementById('titulo').style.display = 'none';
+            document.getElementById('formulario').style.display = 'none';
 
-            // Usar PDF.js para mostrar el PDF
-            const loadingTask = pdfjsLib.getDocument({data: atob(data)});
-            loadingTask.promise.then(function(pdf) {
-                pdf.getPage(1).then(function(page) {
-                    const canvas = document.createElement('canvas');
-                    const context = canvas.getContext('2d');
-                    const viewport = page.getViewport({scale: 1.5});
-                    canvas.height = viewport.height;
-                    canvas.width = viewport.width;
-
-                    page.render({
-                        canvasContext: context,
-                        viewport: viewport
-                    }).promise.then(function() {
-                        // Mostrar el canvas en lugar del iframe
-                        document.body.appendChild(canvas);
-                    });
-                });
-            });
+            mostrarPDF(data);
         })
         .catch(error => {
             console.error('Error:', error);
             showModal('Error', 'La clave de desencriptación es incorrecta.');
         });
 });
+
+function mostrarPDF(dataBase64) {
+    const loadingTask = pdfjsLib.getDocument({data: atob(dataBase64)});
+    loadingTask.promise.then(function(pdf) {
+        const container = document.getElementById('pdfContainer');
+        container.style.width = '80%'; // Ajustar ancho del contenedor
+        container.style.margin = 'auto'; // Centrar contenedor
+        container.innerHTML = ''; // Clear any previous content
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            pdf.getPage(pageNum).then(function(page) {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const viewport = page.getViewport({scale: 1});
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                container.appendChild(canvas);
+
+                page.render({
+                    canvasContext: ctx,
+                    viewport: viewport
+                });
+            });
+        }
+    });
+}
+
 
 function showModal(title, message) {
     let modalTitle = document.getElementById("modalLabel");

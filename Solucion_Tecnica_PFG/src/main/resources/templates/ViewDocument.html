@@ -15,9 +15,6 @@
             overflow-y: auto; /* Permitir desplazamiento vertical si es necesario */
             max-height: 600px; /* Altura máxima del contenedor */
         }
-        .hidden {
-            display: none;
-        }
     </style>
 </head>
 <body class="d-flex flex-column" style="min-height: 100vh; background-color: #f8f9fa;">
@@ -33,6 +30,7 @@
             <form id="decryptionForm" class="form-signin">
                 <input type="hidden" id="documentId" th:value="${documentId}">
                 <input type="hidden" id="userId" th:value="${userId}">
+                <input type="hidden" id="viewingTime" th:value="${viewingTime}">
                 <div class="form-group">
                     <label for="decryptionKey">Introduzca la Clave de Desencriptación:</label>
                     <input type="text" class="form-control" id="decryptionKey" required>
@@ -42,8 +40,31 @@
         </div>
     </div>
 
+    <div id="countdown" class="text-center mb-5" style="display: none;">
+        <h3>Tiempo restante para visualizar el documento: <span id="timer"></span></h3>
+    </div>
+
     <div id="pdfContainer" style="width: 100%; overflow-y: scroll;">
         <!-- Contenedor del PDF -->
+    </div>
+
+    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLabel">Mensaje del Sistema</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage">Mensaje por defecto.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="modalButton" style="background-color:#487aa1; color:#fffefe;">Aceptar</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Pie de página -->

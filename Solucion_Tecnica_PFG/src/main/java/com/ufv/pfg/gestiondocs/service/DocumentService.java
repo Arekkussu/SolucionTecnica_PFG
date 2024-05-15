@@ -10,16 +10,11 @@ import com.google.cloud.storage.BlobId;
 import com.google.cloud.storage.Storage;
 import com.google.cloud.storage.StorageOptions;
 import com.google.firebase.cloud.FirestoreClient;
-import com.twilio.Twilio;
-import com.twilio.rest.api.v2010.account.Message;
-import com.twilio.type.PhoneNumber;
-import com.ufv.pfg.gestiondocs.configuration.TwilioConfiguration;
 import com.ufv.pfg.gestiondocs.model.ShareRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.*;
-import java.net.HttpURLConnection;
-import java.net.URL;
+
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -41,10 +36,10 @@ public class DocumentService {
     private JavaMailSender mailSender;
 
     @Autowired
-    private TwilioConfiguration twilioConfig;
+    private RestTemplate restTemplate;
 
     @Autowired
-    private RestTemplate restTemplate;
+    private SmsService smsService;
 
     private Storage storage;
 
@@ -55,17 +50,13 @@ public class DocumentService {
         storage = StorageOptions.newBuilder().setCredentials(credentials).build().getService();
     }
 
-    @PostConstruct
-    public void initializeTwilio() {
-        Twilio.init(twilioConfig.getAccountSid(), twilioConfig.getAuthToken());
-    }
-
     // Método para compartir un documento con un usuario
     public String shareDocument(ShareRequest shareRequest, String userId) throws ExecutionException, InterruptedException {
         // Referencia al documento en Firestore
         DocumentReference docRef = db.collection("usuarios").document(userId)
                 .collection("documentos").document(shareRequest.getDocumentId());
-
+        // Obtenemos el tiempo de visualización
+        int viewingTime = shareRequest.getViewingTime();
         // Obtener el documento de Firestore
         DocumentSnapshot documentSnapshot = docRef.get().get();
 
@@ -80,14 +71,14 @@ public class DocumentService {
             }
 
             String decryptionKey = keySnapshot.getString("clave");
-            String accessLink = generateAccessLink(documentSnapshot, userId);
+            String accessLink = generateAccessLink(documentSnapshot, userId, viewingTime);
 
             // Enviar correo con el enlace
             sendEmail(shareRequest.getEmail(), "Acceso a Documento", "Puedes acceder al documento a través de SecureLink usando este enlace: " + accessLink);
 
             // Enviar SMS con la clave de desencriptación
             if (!shareRequest.getPhone().isEmpty()) {
-                sendSms(shareRequest.getPhone(), "Tu clave de desencriptación de SecureLink es: " + decryptionKey);
+                smsService.sendSms(shareRequest.getPhone(), "Tu clave de desencriptacion de SecureLink es: " + decryptionKey);
             }
 
             // Actualizar el estado del documento a 'Enviado'
@@ -100,7 +91,7 @@ public class DocumentService {
     }
 
     // Método para generar un enlace de acceso temporal a un documento
-    private String generateAccessLink(DocumentSnapshot documentSnapshot, String userId) {
+    private String generateAccessLink(DocumentSnapshot documentSnapshot, String userId, int viewingTime) {
         String documentId = documentSnapshot.getId();
         long expiryTime = System.currentTimeMillis() + (24 * 60 * 60 * 1000);  // 24 horas en milisegundos
 
@@ -109,20 +100,11 @@ public class DocumentService {
                 .withExpiresAt(new Date(expiryTime))
                 .withClaim("docId", documentId)
                 .withClaim("userId", userId)
+                .withClaim("viewingTime", viewingTime)
                 .sign(Algorithm.HMAC256(System.getenv("JWT_SECRET")));
 
         // URL que apunta a un endpoint específico donde se manejará la visualización del documento
         return "http://localhost:8080/view-document/" + documentId + "?token=" + token;
-    }
-
-    public void sendSms(String to, String message) {
-        // Asegurarse de que el número tiene el prefijo internacional de España
-        String phoneNumber = to.startsWith("+34") ? to : "+34" + to;
-        Message.creator(
-                new PhoneNumber(phoneNumber),
-                new PhoneNumber(twilioConfig.getFromNumber()),
-                message
-        ).create();
     }
 
     // Método para enviar correos electrónicos

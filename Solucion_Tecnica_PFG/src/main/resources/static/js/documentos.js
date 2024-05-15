@@ -45,17 +45,21 @@
             dateCell.textContent = formatDate(doc.fecha);
             statusCell.textContent = doc.estado;
 
-            // Crear el botón de compartir
-            const shareButton = document.createElement('button');
-            shareButton.textContent = 'Compartir';
-            shareButton.classList.add('btn', 'btn-primary');
-            shareButton.setAttribute('data-toggle', 'modal');
-            shareButton.setAttribute('data-target', '#shareDocumentModal');
-            shareButton.setAttribute('data-doc-id', doc.id); // Asignar el ID del documento al botón
-            shareButton.onclick = function() {
-                showShareModal(doc.id);
-            };
-            actionCell.appendChild(shareButton);
+            // Comprobar el estado del documento antes de añadir el botón de acción
+            if (doc.estado !== 'Enviado') {
+                const shareButton = document.createElement('button');
+                shareButton.textContent = 'Compartir';
+                shareButton.classList.add('btn', 'btn-primary');
+                shareButton.setAttribute('data-toggle', 'modal');
+                shareButton.setAttribute('data-target', '#shareDocumentModal');
+                shareButton.setAttribute('data-doc-id', doc.id); // Asignar el ID del documento al botón
+                shareButton.onclick = function() {
+                    showShareModal(doc.id);
+                };
+                actionCell.appendChild(shareButton);
+            } else {
+                actionCell.textContent = 'Enlace Enviado';
+            }
         });
     }
 

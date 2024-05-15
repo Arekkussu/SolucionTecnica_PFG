@@ -76,9 +76,16 @@ public class ViewController {
                 throw new RuntimeException("UserID no encontrado en el token");
             }
 
+            //Extraer el tiempo de expiración del token
+            int viewingTime = jwt.getClaim("viewingTime").asInt();
+            if (viewingTime == 0) {
+                throw new RuntimeException("Tiempo de visualización no encontrado en el token");
+            }
+
             // Agregar el ID del documento y el userId al modelo para usarlo en la vista
             model.addAttribute("documentId", documentId);
             model.addAttribute("userId", userId);  // Agregar el userId al modelo
+            model.addAttribute("viewingTime", viewingTime);  // Agregar el tiempo de visualización al modelo
 
             return "ViewDocument"; // Nombre del archivo HTML en tus recursos estáticos o plantillas
         } catch (JWTVerificationException e) {

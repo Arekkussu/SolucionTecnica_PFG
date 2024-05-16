@@ -104,7 +104,7 @@ public class DocumentService {
                 .sign(Algorithm.HMAC256(System.getenv("JWT_SECRET")));
 
         // URL que apunta a un endpoint específico donde se manejará la visualización del documento
-        return "http://localhost:8080/view-document/" + documentId + "?token=" + token;
+        return "https://securelink-26b218f94b42.herokuapp.com/" + documentId + "?token=" + token;
     }
 
     // Método para enviar correos electrónicos

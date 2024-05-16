@@ -1,0 +1,5 @@
+build:
+  docker:
+    web: Dockerfile
+run:
+  web: java -Dserver.port=$PORT -jar Solucion_Tecnica_PFG/target/gestion-docs-0.0.1-SNAPSHOT.jar

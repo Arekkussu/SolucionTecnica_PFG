@@ -89,8 +89,12 @@
                             <input type="tel" class="form-control" id="recipient-phone">
                         </div>
                         <div class="form-group">
-                            <label for="viewing-time">Tiempo de Visualización (en horas):</label>
-                            <input type="number" class="form-control" id="viewing-time" required min="1" max="72">
+                            <label for="viewing-hours">Tiempo de Visualización (Horas y Minutos):</label>
+                            <div class="d-flex">
+                                <input type="number" class="form-control mr-2" id="viewing-hours" name="viewing-hours" required min="0" max="72" placeholder="Horas">
+                                <input type="number" class="form-control" id="viewing-minutes" name="viewing-minutes" required min="0" max="59" placeholder="Minutos">
+                            </div>
+                            <small class="form-text text-muted" id="time-validation-message" style="display: none; color: red;">El tiempo de visualización no puede ser 0 horas y 0 minutos.</small>
                         </div>
                     </form>
                 </div>

@@ -50,6 +50,16 @@ public class DocumentService {
         storage = StorageOptions.newBuilder().setCredentials(credentials).build().getService();
     }
 
+    public boolean isDocumentCompleted(String documentId, String userId) throws Exception {
+        DocumentReference docRef = FirestoreClient.getFirestore().collection("usuarios").document(userId).collection("documentos").document(documentId);
+        DocumentSnapshot documentSnapshot = docRef.get().get();
+        if (documentSnapshot.exists()) {
+            String estado = documentSnapshot.getString("estado");
+            return "Completado".equals(estado);
+        }
+        throw new Exception("Documento no encontrado");
+    }
+
     // Método para compartir un documento con un usuario
     public String shareDocument(ShareRequest shareRequest, String userId) throws ExecutionException, InterruptedException {
         // Referencia al documento en Firestore
@@ -117,7 +127,7 @@ public class DocumentService {
     }
 
     // Método para actualizar el estado de un documento
-    private void updateDocumentStatus(String userId, String documentId, String newStatus) {
+    public void updateDocumentStatus(String userId, String documentId, String newStatus) {
         DocumentReference docRef = db.collection("usuarios").document(userId).collection("documentos").document(documentId);
         try {
             // Intenta actualizar el estado y asegura que la actualización se completa antes de continuar

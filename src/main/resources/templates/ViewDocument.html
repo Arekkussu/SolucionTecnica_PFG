@@ -18,65 +18,66 @@
     </style>
 </head>
 <body class="d-flex flex-column" style="min-height: 100vh; background-color: #f8f9fa;">
+<div id="titulo" class="text-center align-items-center justify-content-center mt-5">
+    <h1 class="display-4">Acceso al Documento</h1>
+    <hr class="my-4">
+    <p class="lead">Para acceder al documento, por favor, ingrese la clave.</p>
+</div>
 
-    <div id="titulo" class="text-center align-items-center justify-content-center mt-5">
-        <h1 class="display-4">Acceso al Documento</h1>
-        <hr class="my-4">
-        <p class="lead">Para acceder al documento, por favor, ingrese la clave.</p>
+<div class="d-flex justify-content-center align-items-center mt-5 mb-5">
+    <div id="formulario" class="shadow rounded p-4" style="background-color: #fffefe; width: 400px">
+        <form id="decryptionForm" class="form-signin">
+            <input type="hidden" id="documentId" th:value="${documentId}">
+            <input type="hidden" id="userId" th:value="${userId}">
+            <input type="hidden" id="viewingTime" th:value="${viewingTime}">
+            <div class="form-group">
+                <label for="decryptionKey">Introduzca la Clave de Desencriptación:</label>
+                <input type="text" class="form-control" id="decryptionKey" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block mt-4" style="background-color:#487aa1; color:#fffefe;">Validar Clave</button>
+        </form>
     </div>
+</div>
 
-    <div class="d-flex justify-content-center align-items-center mt-5 mb-5">
-        <div id="formulario" class="shadow rounded p-4" style="background-color: #fffefe; width: 400px">
-            <form id="decryptionForm" class="form-signin">
-                <input type="hidden" id="documentId" th:value="${documentId}">
-                <input type="hidden" id="userId" th:value="${userId}">
-                <input type="hidden" id="viewingTime" th:value="${viewingTime}">
-                <div class="form-group">
-                    <label for="decryptionKey">Introduzca la Clave de Desencriptación:</label>
-                    <input type="text" class="form-control" id="decryptionKey" required>
-                </div>
-                <button type="submit" class="btn btn-primary btn-block mt-4" style="background-color:#487aa1; color:#fffefe;">Validar Clave</button>
-            </form>
-        </div>
-    </div>
+<div id="countdown" class="text-center mb-5" style="display: none;">
+    <h3>Tiempo restante para visualizar el documento: <span id="timer"></span></h3>
+</div>
 
-    <div id="countdown" class="text-center mb-5" style="display: none;">
-        <h3>Tiempo restante para visualizar el documento: <span id="timer"></span></h3>
-    </div>
+<div id="pdfContainer" style="width: 100%; overflow-y: scroll;">
+    <!-- Contenedor del PDF -->
+</div>
 
-    <div id="pdfContainer" style="width: 100%; overflow-y: scroll;">
-        <!-- Contenedor del PDF -->
-    </div>
-
-    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalLabel">Mensaje del Sistema</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <p id="modalMessage">Mensaje por defecto.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn" id="modalButton" style="background-color:#487aa1; color:#fffefe;">Aceptar</button>
-                </div>
+<div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel">Mensaje del Sistema</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Mensaje por defecto.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="modalButton" style="background-color:#487aa1; color:#fffefe;">Aceptar</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Pie de página -->
-    <footer class="footer mt-auto bg-light">
-        <div class="container text-center py-3">
-            <span class="text-muted">©SecureLink 2024</span>
-        </div>
-    </footer>
+<!-- Pie de página -->
+<footer class="footer mt-auto bg-light">
+    <div class="container text-center py-3">
+        <span class="text-muted">©SecureLink 2024</span>
+    </div>
+</footer>
 
-    <!-- JavaScript de Bootstrap y dependencias desde un CDN -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<!-- JavaScript de Bootstrap y dependencias desde un CDN -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<!-- JavaScript de Validación del Documento -->
+<script src="/js/validateDocument.js"></script>
 </body>
 </html>

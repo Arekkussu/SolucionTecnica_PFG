@@ -4,8 +4,8 @@ document.getElementById('decryptionForm').addEventListener('submit', function(ev
     const decryptionKey = document.getElementById('decryptionKey').value;
     const documentId = document.getElementById('documentId').value;
     const userId = document.getElementById('userId').value;
-    const viewingTimeHours = parseInt(document.getElementById('viewingTime').value, 10);
-
+    const viewingTime = parseInt(document.getElementById('viewingTime').value, 10); // Se recibe en minutos
+    console.log('Tiempo de visualización:', viewingTime);
     fetch(`/api/documentos/validate-decryption-key/${documentId}`, {
         method: 'POST',
         headers: {
@@ -19,7 +19,7 @@ document.getElementById('decryptionForm').addEventListener('submit', function(ev
     })
         .then(response => {
             if (!response.ok) {
-                throw new Error('Error en la validación');
+                return response.text().then(text => { throw new Error(text); });
             }
             return response.text();
         })
@@ -28,13 +28,31 @@ document.getElementById('decryptionForm').addEventListener('submit', function(ev
             document.getElementById('formulario').style.display = 'none';
             document.getElementById('countdown').style.display = 'block';
 
+            const container = document.getElementById('pdfContainer');
+            container.innerHTML = ''; // Limpiar cualquier contenido anterior
             mostrarPDF(data);
 
-            startTimer(viewingTimeHours, document.getElementById('timer'), documentId, userId);
+            const storedEndTime = localStorage.getItem(`endTime_${documentId}_${userId}`);
+            const currentTime = Date.now();
+            let viewingTimeMinutes;
+
+            if (storedEndTime && currentTime < storedEndTime) {
+                viewingTimeMinutes = Math.floor((storedEndTime - currentTime) / 60000);
+            } else {
+                viewingTimeMinutes = viewingTime;
+                const endTime = currentTime + (viewingTimeMinutes * 60 * 1000);
+                localStorage.setItem(`endTime_${documentId}_${userId}`, endTime);
+            }
+
+            startTimer(viewingTimeMinutes, document.getElementById('timer'), documentId, userId);
         })
         .catch(error => {
             console.error('Error:', error);
-            showModal('Error', 'La clave de desencriptación es incorrecta.');
+            if (error.message.includes('El tiempo de visualización del documento ha expirado')) {
+                showModal('Error', 'El tiempo de visualización del documento ha expirado. Solicite un nuevo acceso.');
+            } else {
+                showModal('Error', 'La clave de desencriptación es incorrecta.');
+            }
         });
 });
 
@@ -44,7 +62,12 @@ function mostrarPDF(dataBase64) {
         const container = document.getElementById('pdfContainer');
         container.style.width = '80%'; // Ajustar ancho del contenedor
         container.style.margin = 'auto'; // Centrar contenedor
-        container.innerHTML = ''; // Clear any previous content
+        container.innerHTML = ''; // Limpiar cualquier contenido anterior
+
+        // Deshabilitar el clic derecho en el contenedor
+        container.addEventListener('contextmenu', function(event) {
+            event.preventDefault();
+        });
 
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
             pdf.getPage(pageNum).then(function(page) {
@@ -64,12 +87,16 @@ function mostrarPDF(dataBase64) {
     });
 }
 
-function startTimer(duration, display, documentId, userId) {
-    let timer = duration * 3600, hours, minutes, seconds;
-    let intervalId = setInterval(function () {
-        hours = parseInt(timer / 3600, 10);
-        minutes = parseInt((timer % 3600) / 60, 10);
-        seconds = parseInt(timer % 60, 10);
+function startTimer(durationMinutes, display, documentId, userId) {
+    let timer = durationMinutes * 60, hours, minutes, seconds; // Convertir a segundos
+    const endTime = Date.now() + timer * 1000;
+
+    const intervalId = setInterval(function () {
+        const now = Date.now();
+        const remainingTime = Math.max(0, endTime - now);
+        hours = parseInt(remainingTime / (3600 * 1000), 10);
+        minutes = parseInt((remainingTime % (3600 * 1000)) / (60 * 1000), 10);
+        seconds = parseInt((remainingTime % (60 * 1000)) / 1000, 10);
 
         hours = hours < 10 ? "0" + hours : hours;
         minutes = minutes < 10 ? "0" + minutes : minutes;
@@ -77,14 +104,15 @@ function startTimer(duration, display, documentId, userId) {
 
         display.textContent = hours + ":" + minutes + ":" + seconds;
 
-        if (--timer < 0) {
+        if (remainingTime <= 0) {
             clearInterval(intervalId);  // Detener el intervalo
             document.getElementById('pdfContainer').innerHTML = '';
             document.getElementById('pdfContainer').style.display = 'none';
             document.getElementById('countdown').style.display = 'none';
-            showModal('Tiempo de visualización agotado', 'El tiempo de visualización del documento ha expirado si desea seguir viendo el documento solicite de nuevo el acceso.');
+            showModal('Tiempo de visualización agotado', 'El tiempo de visualización del documento ha expirado. Si desea seguir viendo el documento, solicite de nuevo el acceso.');
+
             // Llamar a la API para cambiar el estado del documento a "Completado"
-            //updateDocumentStatus(documentId, userId);
+            updateDocumentStatus(documentId, userId);
         }
     }, 1000);
 }
@@ -104,7 +132,7 @@ function updateDocumentStatus(documentId, userId) {
             if (!response.ok) {
                 throw new Error('Error al actualizar el estado del documento');
             }
-            return response.json();
+            return response.text();
         })
         .then(data => console.log('Estado del documento actualizado:', data))
         .catch(error => console.error('Error:', error));
@@ -125,3 +153,11 @@ function showModal(title, message) {
         $('#messageModal').modal('hide');
     };
 }
+
+// Al cargar la página, limpiar el formulario y mostrar el título
+window.addEventListener('load', function() {
+    document.getElementById('titulo').style.display = 'block';
+    document.getElementById('formulario').style.display = 'block';
+    document.getElementById('countdown').style.display = 'none';
+    document.getElementById('pdfContainer').innerHTML = '';
+});

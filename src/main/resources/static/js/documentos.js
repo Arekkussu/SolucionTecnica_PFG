@@ -70,53 +70,68 @@
         $('#shareDocumentModal').modal('show'); // Muestra el modal
     }
 
-    document.getElementById('shareDocumentForm').addEventListener('submit', function(event) {
-        event.preventDefault();
-        const documentId = document.getElementById('document-id').value;
-        const email = document.getElementById('recipient-email').value;
-        const phone = document.getElementById('recipient-phone').value;
-        const viewingTime = document.getElementById('viewing-time').value;
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('shareDocumentForm').addEventListener('submit', function(event) {
+            event.preventDefault();
 
-        // Crear el objeto que se enviará al servidor
-        const shareData = {
-            documentId: documentId,
-            email: email,
-            phone: phone,
-            viewingTime: parseInt(viewingTime, 10)
-        };
-        // Obtener el token de la cookie
-        const token = getAuthToken();
-        // Realizar la solicitud POST
-        fetch('/api/documentos/share', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(shareData) // Convertir el objeto de datos en una cadena JSON
-        })
-            .then(response => {
-                if (response.ok) {
-                    return response.text();
-                } else {
-                    throw new Error('Failed to share document');
-                }
+            const documentId = document.getElementById('document-id').value;
+            const email = document.getElementById('recipient-email').value;
+            const phone = document.getElementById('recipient-phone').value;
+            const hours = parseInt(document.getElementById('viewing-hours').value, 10);
+            const minutes = parseInt(document.getElementById('viewing-minutes').value, 10);
+
+            // Validar que el tiempo de visualización no sea 0 horas y 0 minutos
+            if (hours === 0 && minutes === 0) {
+                document.getElementById('time-validation-message').style.display = 'block';
+                return; // Salir de la función si la validación falla
+            } else {
+                document.getElementById('time-validation-message').style.display = 'none';
+            }
+
+            const totalViewingTimeInMinutes = (hours * 60) + minutes;
+
+            // Crear el objeto que se enviará al servidor
+            const shareData = {
+                documentId: documentId,
+                email: email,
+                phone: phone,
+                viewingTime: totalViewingTimeInMinutes
+            };
+
+            // Obtener el token de la cookie
+            const token = getAuthToken();
+
+            // Realizar la solicitud POST
+            fetch('/api/documentos/share', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(shareData) // Convertir el objeto de datos en una cadena JSON
             })
-            .then(data => {
-                // Mostrar mensaje de éxito
-                showModal('Éxito', 'La invitación ha sido enviada con éxito.');
-                fetchDocuments(); // Recargar la tabla de documentos para reflejar los cambios
-            })
-            .catch(error => {
-                // Mostrar mensaje de error
-                showModal('Error', 'Hubo un problema al enviar la invitación: ' + error);
-            })
-            .finally(() => {
-                $('#shareDocumentModal').modal('hide'); // Ocultar el modal después de enviar los datos
-            });
+                .then(response => {
+                    if (response.ok) {
+                        return response.text();
+                    } else {
+                        throw new Error('Failed to share document');
+                    }
+                })
+                .then(data => {
+                    // Mostrar mensaje de éxito
+                    showModal('Éxito', 'La invitación ha sido enviada con éxito.');
+                    fetchDocuments(); // Recargar la tabla de documentos para reflejar los cambios
+                })
+                .catch(error => {
+                    // Mostrar mensaje de error
+                    showModal('Error', 'Hubo un problema al enviar la invitación: ' + error);
+                })
+                .finally(() => {
+                    $('#shareDocumentModal').modal('hide'); // Ocultar el modal después de enviar los datos
+                });
+        });
     });
 
-    // Función para formatear la fecha en formato dd/mm/yyyy
     function showModal(title, message) {
         let modalTitle = document.getElementById("modalLabel");
         let modalMessage = document.getElementById("modalMessage");
@@ -132,7 +147,7 @@
             $('#messageModal').modal('hide');
         };
     }
-
+    // Función para formatear la fecha en formato dd/mm/yyyy
     function formatDate(dateString) {
         // Ajustar la zona horaria para el análisis correcto de la fecha en JavaScript
         const adjustedDateString = dateString.replace(/CEST/g, '+0200');

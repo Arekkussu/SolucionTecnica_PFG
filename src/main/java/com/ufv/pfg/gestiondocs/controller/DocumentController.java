@@ -37,17 +37,34 @@ public class DocumentController {
         this.documentService = documentService;
     }
 
+    @PostMapping("/update-status/{documentId}")
+    public ResponseEntity<String> updateDocumentStatus(@PathVariable String documentId, @RequestBody Map<String, String> statusRequest) {
+        try {
+            String userId = statusRequest.get("userId");
+            String newStatus = statusRequest.get("newStatus");
+
+            documentService.updateDocumentStatus(userId, documentId, newStatus);
+
+            return ResponseEntity.ok("Estado del documento actualizado a " + newStatus);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al actualizar el estado del documento: " + e.getMessage());
+        }
+    }
+
     @PostMapping("/validate-decryption-key/{documentId}")
     public ResponseEntity<?> validateDecryptionKey(@PathVariable String documentId, @RequestBody Map<String, String> decryptionRequest) {
         try {
-            // Extracción de userId del token incluido en la solicitud, asumiendo que se incluye de alguna manera
-            String userId = decryptionRequest.get("userId");  // Asegúrate de que el userID se pasa correctamente desde el cliente
+            String userId = decryptionRequest.get("userId");
             String decryptionKey = decryptionRequest.get("decryptionKey");
 
-            // Llama al método para desencriptar el documento, que ya devuelve el contenido en base64
+            // Verificar el estado del documento antes de proceder con la desencriptación
+            if (documentService.isDocumentCompleted(documentId, userId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body("El tiempo de visualización del documento ha expirado.");
+            }
+
             String base64Content = documentService.decryptDocument(documentId, decryptionKey, userId);
 
-            // Devolver directamente el contenido en base64 como respuesta
             return ResponseEntity.ok().body(base64Content);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error al desencriptar: " + e.getMessage());

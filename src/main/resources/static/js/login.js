@@ -19,7 +19,7 @@ window.onload = function() {
     var urlParams = new URLSearchParams(window.location.search);
     var error = urlParams.get('error');
     if (error) {
-        document.getElementById('errorMessage').textContent = error;
+        showModal('Autenticación Requerida', decodeURIComponent(error));
     }
 };
 

@@ -3,9 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <title>Error</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .display-4 {
+            color: #dc3545;
+        }
+
+        .lead {
+            color: #6c757d;
+        }
+
+        .btn-primary {
+            background-color: #487aa1;
+            border-color: #487aa1;
+        }
+
+        .btn-primary:hover {
+            background-color: #365f81;
+            border-color: #365f81;
+        }
+    </style>
 </head>
 <body>
-    <h1>Se ha producido un error</h1>
-    <p th:text="${message}">Mensaje de error.</p>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg p-4">
+                <div class="card-body">
+                    <h1 class="display-4">Se ha producido un error</h1>
+                    <p class="lead" th:text="${message}">Mensaje de error.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- JavaScript de Bootstrap -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.9.3/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 </body>
 </html>

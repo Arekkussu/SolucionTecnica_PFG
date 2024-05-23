@@ -43,7 +43,7 @@ public class FirebaseInterceptor implements HandlerInterceptor {
             }
         } else {
             System.out.println("No authToken cookie found");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            redirectToLogin(response, "No se encontró el token de autenticación. Por favor, inicie sesión nuevamente.");
             return false;
         }
     }
@@ -51,6 +51,7 @@ public class FirebaseInterceptor implements HandlerInterceptor {
     private void redirectToLogin(HttpServletResponse response, String message) throws IOException {
         response.sendRedirect("/login?error=" + URLEncoder.encode(message, "UTF-8"));
     }
+
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
         // No es necesario implementar este método
@@ -60,5 +61,4 @@ public class FirebaseInterceptor implements HandlerInterceptor {
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
         // No es necesario implementar este método
     }
-
 }

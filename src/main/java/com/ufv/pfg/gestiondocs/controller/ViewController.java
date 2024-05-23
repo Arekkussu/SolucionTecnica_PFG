@@ -29,10 +29,12 @@ public class ViewController {
     }
 
     @GetMapping("/login")
-    public String login() {
+    public String login(@RequestParam(value = "error", required = false) String error, Model model) {
+        if (error != null) {
+            model.addAttribute("errorMessage", error);
+        }
         return "login";
     }
-
     @GetMapping("/register")
     public String register() {
         return "register";
@@ -90,6 +92,7 @@ public class ViewController {
             return "ViewDocument"; // Nombre del archivo HTML en tus recursos estáticos o plantillas
         } catch (JWTVerificationException e) {
             // Manejar la excepción si el token es inválido o expirado
+            model.addAttribute("message", "Enlace inválido o expirado. Por favor, solicite un nuevo enlace de acceso.");
             return "errorPage"; // Redirigir a una página de error
         }
     }
